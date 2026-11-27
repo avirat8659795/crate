@@ -9,7 +9,9 @@ class DemoAudioSource extends AudioSource {
   Future<TrackAudio> resolve(Track track) async {
     final audioUrl = track.audioUrl;
     if (audioUrl == null) {
-      throw const SourceException('This track has no playable audio URL.');
+      throw const SourceException(
+        'Playable audio is not configured for Spotify tracks. Use the demo crate or add an audio adapter.',
+      );
     }
     return TrackAudio(audioUrl);
   }

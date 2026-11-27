@@ -11,7 +11,8 @@ class AlbumArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canLoad = url != null && (url!.scheme == 'https' || url!.scheme == 'http');
+    final canLoad =
+        url != null && (url!.scheme == 'https' || url!.scheme == 'http');
     final cacheSize = (size * MediaQuery.devicePixelRatioOf(context)).round();
     final child = canLoad
         ? Image.network(

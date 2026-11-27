@@ -79,7 +79,10 @@ class Sidebar extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 20),
                     child: Text(
                       'No saved crates yet. Browse a playlist and save it.',
-                      style: TextStyle(color: CrateColors.textMuted, fontSize: 12, height: 1.4),
+                      style: TextStyle(
+                          color: CrateColors.textMuted,
+                          fontSize: 12,
+                          height: 1.4),
                     ),
                   )
                 : ListView.builder(
@@ -89,16 +92,19 @@ class Sidebar extends StatelessWidget {
                       final playlist = controller.savedPlaylists[index];
                       return ListTile(
                         dense: true,
-                        leading: AlbumArt(url: playlist.artworkUrl, size: 36, radius: 8),
+                        leading: AlbumArt(
+                            url: playlist.artworkUrl, size: 36, radius: 8),
                         title: Text(
                           playlist.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: CrateColors.textPrimary, fontSize: 12),
+                          style: const TextStyle(
+                              color: CrateColors.textPrimary, fontSize: 12),
                         ),
                         subtitle: Text(
                           '${playlist.tracks.length} songs',
-                          style: const TextStyle(color: CrateColors.textMuted, fontSize: 10),
+                          style: const TextStyle(
+                              color: CrateColors.textMuted, fontSize: 10),
                         ),
                         onTap: () => controller.openPlaylist(playlist),
                       );

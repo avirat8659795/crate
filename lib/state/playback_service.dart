@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:crate/domain/source.dart';
 import 'package:crate/state/audio_player_port.dart';
 import 'package:crate/state/crate_controller.dart';
 
@@ -11,7 +12,9 @@ class PlaybackService {
         _ownsPlayer = player == null {
     _controller.addListener(_onControllerChanged);
     _completionSubscription = _player.onComplete.listen(_onComplete);
-    _errorSubscription = _player.onError.listen(_reportError);
+    _errorSubscription = _player.onError.listen(
+      (_) => _reportError('Unable to play this track.'),
+    );
     _positionSubscription = _player.onPositionChanged.listen(_onPosition);
     _durationSubscription = _player.onDurationChanged.listen(_onDuration);
   }
@@ -86,6 +89,10 @@ class PlaybackService {
       if (!_isStale(generation, trackId)) {
         _loadedTrackId = trackId;
       }
+    } on SourceException catch (error) {
+      if (!_isStale(generation, trackId)) {
+        _reportError(error.message);
+      }
     } catch (_) {
       if (!_isStale(generation, trackId)) {
         _reportError('Unable to play this track.');
@@ -94,7 +101,9 @@ class PlaybackService {
   }
 
   bool _isStale(int generation, String trackId) {
-    return _disposed || generation != _loadGeneration || _controller.currentTrack?.id != trackId;
+    return _disposed ||
+        generation != _loadGeneration ||
+        _controller.currentTrack?.id != trackId;
   }
 
   void _resetPlaybackState() {
@@ -134,7 +143,7 @@ class PlaybackService {
     }
   }
 
-  void _reportError(String _) {
+  void _reportError(String message) {
     if (_disposed) {
       return;
     }
@@ -142,7 +151,7 @@ class PlaybackService {
     _loadedTrackId = null;
     unawaited(_player.stop());
     _suppressControllerEvent = true;
-    _controller.reportPlaybackError('Unable to play this track.');
+    _controller.reportPlaybackError(message);
     _suppressControllerEvent = false;
   }
 

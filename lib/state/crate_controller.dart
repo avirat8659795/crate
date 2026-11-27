@@ -42,8 +42,10 @@ class CrateController extends ChangeNotifier {
   int get currentIndex => _currentIndex;
   bool get isPlaying => _isPlaying;
   bool get isLoading => _isLoading;
+  String get sourceName => metadataSource.name;
   String? get errorMessage => _errorMessage;
-  List<Playlist> get savedPlaylists => List<Playlist>.unmodifiable(_savedPlaylists);
+  List<Playlist> get savedPlaylists =>
+      List<Playlist>.unmodifiable(_savedPlaylists);
 
   void setTab(AppTab tab) {
     if (_tab == tab) {
@@ -65,14 +67,15 @@ class CrateController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final playlist = await metadataSource.fetchPlaylist(input).timeout(_fetchTimeout);
+      final playlist =
+          await metadataSource.fetchPlaylist(input).timeout(_fetchTimeout);
       if (generation != _browseGeneration) {
         return;
       }
       _activePlaylist = playlist;
       _queue = List<Track>.unmodifiable(playlist.tracks);
       _currentIndex = 0;
-      _isPlaying = _queue.isNotEmpty;
+      _isPlaying = false;
       resetProgress();
     } on SourceException catch (error) {
       if (generation == _browseGeneration) {
@@ -99,7 +102,7 @@ class CrateController extends ChangeNotifier {
     _activePlaylist = playlist;
     _queue = List<Track>.unmodifiable(playlist.tracks);
     _currentIndex = 0;
-    _isPlaying = _queue.isNotEmpty;
+    _isPlaying = false;
     _errorMessage = null;
     _tab = AppTab.browse;
     resetProgress();
@@ -173,7 +176,8 @@ class CrateController extends ChangeNotifier {
 
   bool saveActivePlaylist() {
     final playlist = _activePlaylist;
-    if (playlist == null || _savedPlaylists.any((saved) => saved.id == playlist.id)) {
+    if (playlist == null ||
+        _savedPlaylists.any((saved) => saved.id == playlist.id)) {
       return false;
     }
     _savedPlaylists = <Playlist>[..._savedPlaylists, playlist];
@@ -207,7 +211,8 @@ class CrateController extends ChangeNotifier {
     if (duration.inMilliseconds <= 0) {
       return;
     }
-    final next = (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
+    final next =
+        (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
     if ((progress.value - next).abs() > 0.005) {
       progress.value = next;
     }

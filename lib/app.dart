@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import 'package:crate/core/theme.dart';
 import 'package:crate/data/demo_audio_source.dart';
-import 'package:crate/data/demo_metadata_source.dart';
 import 'package:crate/data/scored_track_matcher.dart';
+import 'package:crate/data/vercel_spotify_metadata_source.dart';
 import 'package:crate/state/audio_player_port.dart';
 import 'package:crate/state/crate_controller.dart';
 import 'package:crate/ui/app_shell.dart';
@@ -27,8 +27,9 @@ class _CrateAppState extends State<CrateApp> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ?? CrateController(
-          metadataSource: DemoMetadataSource(),
+    _controller = widget.controller ??
+        CrateController(
+          metadataSource: VercelSpotifyMetadataSource(),
           audioSource: DemoAudioSource(),
           matcher: const ScoredTrackMatcher(),
         );

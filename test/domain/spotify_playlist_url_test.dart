@@ -23,27 +23,39 @@ void main() {
     });
 
     test('rejects unrelated URLs and empty input', () {
-      expect(SpotifyPlaylistUrl.parseId('https://example.com/playlist/123'), isNull);
+      expect(SpotifyPlaylistUrl.parseId('https://example.com/playlist/123'),
+          isNull);
       expect(SpotifyPlaylistUrl.parseId(''), isNull);
     });
 
     test('rejects insecure URLs and extra path segments', () {
       expect(
-        SpotifyPlaylistUrl.parseId('http://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M'),
+        SpotifyPlaylistUrl.parseId(
+            'http://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M'),
         isNull,
       );
       expect(
-        SpotifyPlaylistUrl.parseId('https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M/extra'),
+        SpotifyPlaylistUrl.parseId(
+            'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M/extra'),
         isNull,
       );
     });
 
-    test('accepts locale paths, trailing slashes, uppercase hosts and fragments', () {
+    test(
+        'accepts locale paths, trailing slashes, uppercase hosts and fragments',
+        () {
       const id = '37i9dQZF1DXcBWIGoYBM5M';
 
-      expect(SpotifyPlaylistUrl.parseId('https://open.spotify.com/intl-en/playlist/$id/'), id);
-      expect(SpotifyPlaylistUrl.parseId('https://OPEN.SPOTIFY.COM/playlist/$id#info'), id);
-      expect(SpotifyPlaylistUrl.parseId('https://spotify.link/AbC123/'), 'AbC123');
+      expect(
+          SpotifyPlaylistUrl.parseId(
+              'https://open.spotify.com/intl-en/playlist/$id/'),
+          id);
+      expect(
+          SpotifyPlaylistUrl.parseId(
+              'https://OPEN.SPOTIFY.COM/playlist/$id#info'),
+          id);
+      expect(
+          SpotifyPlaylistUrl.parseId('https://spotify.link/AbC123/'), 'AbC123');
     });
   });
 }

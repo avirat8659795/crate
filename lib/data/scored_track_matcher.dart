@@ -27,8 +27,10 @@ class ScoredTrackMatcher extends TrackMatcher {
   }
 
   double _score(Track target, Track candidate) {
-    final titleScore = _similarity(_normalize(target.title), _normalize(candidate.title));
-    final artistScore = _similarity(_normalize(target.artist), _normalize(candidate.artist));
+    final titleScore =
+        _similarity(_normalize(target.title), _normalize(candidate.title));
+    final artistScore =
+        _similarity(_normalize(target.artist), _normalize(candidate.artist));
     final difference = (target.duration - candidate.duration).inSeconds.abs();
     final durationScore = 1.0 - (difference / 30.0).clamp(0.0, 1.0);
     return (titleScore * 0.55) + (artistScore * 0.30) + (durationScore * 0.15);
@@ -51,7 +53,8 @@ class ScoredTrackMatcher extends TrackMatcher {
   String _normalize(String value) {
     var normalized = value.toLowerCase();
     normalized = normalized.replaceAll(RegExp(r'\(.*?\)|\[.*?\]'), ' ');
-    normalized = normalized.replaceAll(RegExp(r'\b(feat|ft|featuring)\b.*'), ' ');
+    normalized =
+        normalized.replaceAll(RegExp(r'\b(feat|ft|featuring)\b.*'), ' ');
     normalized = normalized.replaceAll(RegExp(r'[^a-z0-9\s]'), ' ');
     return normalized.replaceAll(RegExp(r'\s+'), ' ').trim();
   }

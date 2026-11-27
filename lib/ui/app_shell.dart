@@ -53,7 +53,9 @@ class _AppShellState extends State<AppShell> {
                   Expanded(
                     child: Column(
                       children: [
-                        Expanded(child: _Content(controller: context.watch<CrateController>())),
+                        Expanded(
+                            child: _Content(
+                                controller: context.watch<CrateController>())),
                         const PlayerBar(),
                       ],
                     ),
@@ -82,7 +84,9 @@ class _AppShellState extends State<AppShell> {
                 const SizedBox(width: 8),
                 const Text(
                   'Crate',
-                  style: TextStyle(color: CrateColors.textPrimary, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                      color: CrateColors.textPrimary,
+                      fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -90,13 +94,16 @@ class _AppShellState extends State<AppShell> {
               IconButton(
                 icon: const Icon(Icons.link, color: CrateColors.accent),
                 tooltip: 'Paste link',
-                onPressed: () => context.read<CrateController>().setTab(AppTab.browse),
+                onPressed: () =>
+                    context.read<CrateController>().setTab(AppTab.browse),
               ),
             ],
           ),
           body: Column(
             children: [
-              Expanded(child: _Content(controller: context.watch<CrateController>())),
+              Expanded(
+                  child:
+                      _Content(controller: context.watch<CrateController>())),
               const SafeArea(
                 top: false,
                 child: Column(

@@ -20,7 +20,10 @@ class PlaylistsView extends StatelessWidget {
           children: [
             Text(
               'My Playlists',
-              style: Theme.of(context).textTheme.displayMedium?.copyWith(fontSize: 34),
+              style: Theme.of(context)
+                  .textTheme
+                  .displayMedium
+                  ?.copyWith(fontSize: 34),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -46,11 +49,15 @@ class PlaylistsView extends StatelessWidget {
             ),
             child: const Column(
               children: [
-                Icon(Icons.library_music_outlined, size: 40, color: CrateColors.textMuted),
+                Icon(Icons.library_music_outlined,
+                    size: 40, color: CrateColors.textMuted),
                 SizedBox(height: 16),
                 Text(
                   'No saved crates yet',
-                  style: TextStyle(color: CrateColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      color: CrateColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600),
                 ),
                 SizedBox(height: 8),
                 Text(
@@ -101,7 +108,8 @@ class PlaylistsView extends StatelessWidget {
                           ),
                           Text(
                             '${playlist.tracks.length} songs · ${playlist.durationLabel}',
-                            style: const TextStyle(color: CrateColors.textMuted, fontSize: 11),
+                            style: const TextStyle(
+                                color: CrateColors.textMuted, fontSize: 11),
                           ),
                         ],
                       ),

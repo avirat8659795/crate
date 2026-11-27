@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:crate/core/theme.dart';
+import 'package:crate/data/demo_metadata_source.dart';
 import 'package:crate/domain/playlist.dart';
 import 'package:crate/state/crate_controller.dart';
 import 'package:crate/ui/album_art.dart';
@@ -16,6 +17,8 @@ class BrowseView extends StatefulWidget {
 
 class _BrowseViewState extends State<BrowseView> {
   late final TextEditingController _urlController;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -28,7 +31,14 @@ class _BrowseViewState extends State<BrowseView> {
   @override
   void dispose() {
     _urlController.dispose();
+    _searchController.dispose();
     super.dispose();
+  }
+
+  void _loadDemo() {
+    context
+        .read<CrateController>()
+        .openPlaylist(DemoMetadataSource().demoPlaylist());
   }
 
   @override
@@ -36,7 +46,10 @@ class _BrowseViewState extends State<BrowseView> {
     final controller = context.watch<CrateController>();
     final playlist = controller.activePlaylist;
     final errorMessage = controller.errorMessage;
-    final trackCount = playlist?.tracks.length ?? 0;
+    final visibleTracks = _searchQuery.trim().isEmpty
+        ? controller.queue
+        : controller.searchTracks(_searchQuery);
+    final hasVisibleTracks = visibleTracks.isNotEmpty;
 
     var index = 0;
     final titleIndex = index++;
@@ -44,20 +57,26 @@ class _BrowseViewState extends State<BrowseView> {
     final topGapIndex = index++;
     final inputIndex = index++;
     final errorIndex = errorMessage != null ? index++ : null;
+    final searchIndex = playlist != null ? index++ : null;
     final playlistGapIndex = index++;
     final noticeIndex = playlist == null ? index++ : null;
     int? headerIndex;
     int? headerGapIndex;
     int? tableHeaderIndex;
     int? trackStart;
+    int? emptyIndex;
     int? tracksGapIndex;
     int? saveIndex;
     if (playlist != null) {
       headerIndex = index++;
       headerGapIndex = index++;
-      tableHeaderIndex = index++;
-      trackStart = index;
-      index += trackCount;
+      if (hasVisibleTracks) {
+        tableHeaderIndex = index++;
+        trackStart = index;
+        index += visibleTracks.length;
+      } else {
+        emptyIndex = index++;
+      }
       tracksGapIndex = index++;
       saveIndex = index++;
     }
@@ -73,12 +92,15 @@ class _BrowseViewState extends State<BrowseView> {
               if (itemIndex == titleIndex) {
                 return Text(
                   'Browse Playlists',
-                  style: Theme.of(context).textTheme.displayMedium?.copyWith(fontSize: 34),
+                  style: Theme.of(context)
+                      .textTheme
+                      .displayMedium
+                      ?.copyWith(fontSize: 34),
                 );
               }
               if (itemIndex == subtitleIndex) {
                 return const Text(
-                  'Paste a public Spotify playlist link, load a demo crate, then save it.',
+                  'Paste a public Spotify playlist link, or load a demo crate, then save it.',
                   style: TextStyle(color: CrateColors.textMuted, fontSize: 14),
                 );
               }
@@ -86,33 +108,56 @@ class _BrowseViewState extends State<BrowseView> {
                 return const SizedBox(height: 22);
               }
               if (itemIndex == inputIndex) {
-                return Row(
+                return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _urlController,
-                        textInputAction: TextInputAction.go,
-                        onSubmitted: (_) => controller.browse(_urlController.text),
-                        decoration: const InputDecoration(
-                          hintText: 'https://open.spotify.com/playlist/...',
-                          prefixIcon: Icon(Icons.link, size: 18, color: CrateColors.textMuted),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _urlController,
+                            textInputAction: TextInputAction.go,
+                            onSubmitted: (_) =>
+                                controller.browse(_urlController.text),
+                            decoration: const InputDecoration(
+                              hintText: 'https://open.spotify.com/playlist/...',
+                              prefixIcon: Icon(Icons.link,
+                                  size: 18, color: CrateColors.textMuted),
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 12),
+                        FilledButton(
+                          onPressed: controller.isLoading
+                              ? null
+                              : () => controller.browse(_urlController.text),
+                          style: FilledButton.styleFrom(
+                              minimumSize: const Size(110, 52)),
+                          child: controller.isLoading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text('Browse'),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    FilledButton(
-                      onPressed: controller.isLoading
-                          ? null
-                          : () => controller.browse(_urlController.text),
-                      style: FilledButton.styleFrom(minimumSize: const Size(110, 52)),
-                      child: controller.isLoading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Text('Browse'),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _loadDemo,
+                      icon: const Icon(Icons.music_note, size: 16),
+                      label: const Text('Load demo crate'),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Real Spotify links need SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET on Vercel.',
+                      style:
+                          TextStyle(color: CrateColors.textMuted, fontSize: 11),
                     ),
                   ],
                 );
@@ -125,17 +170,41 @@ class _BrowseViewState extends State<BrowseView> {
                   ],
                 );
               }
+              if (searchIndex != null && itemIndex == searchIndex) {
+                return TextField(
+                  key: const Key('track-search'),
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  decoration: InputDecoration(
+                    hintText: 'Search songs or artists in this crate',
+                    prefixIcon: const Icon(Icons.search,
+                        size: 18, color: CrateColors.textMuted),
+                    suffixIcon: _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                            icon: const Icon(Icons.close, size: 18),
+                            tooltip: 'Clear search',
+                          ),
+                  ),
+                );
+              }
               if (itemIndex == playlistGapIndex) {
                 return const SizedBox(height: 22);
               }
               if (noticeIndex != null && itemIndex == noticeIndex) {
                 return const _Notice(
-                  message: 'No playlist loaded yet. Paste a link above and press Browse.',
+                  message:
+                      'No playlist loaded yet. Paste a link above and press Browse.',
                   isError: false,
                 );
               }
               if (headerIndex != null && itemIndex == headerIndex) {
-                return _PlaylistHeader(playlist: playlist!, controller: controller);
+                return _PlaylistHeader(
+                    playlist: playlist!, controller: controller);
               }
               if (headerGapIndex != null && itemIndex == headerGapIndex) {
                 return const SizedBox(height: 16);
@@ -145,15 +214,31 @@ class _BrowseViewState extends State<BrowseView> {
               }
               if (trackStart != null &&
                   itemIndex >= trackStart &&
-                  itemIndex < trackStart + trackCount) {
+                  itemIndex < trackStart + visibleTracks.length) {
                 final trackIndex = itemIndex - trackStart;
-                return TrackRow(
-                  track: playlist!.tracks[trackIndex],
-                  index: trackIndex,
-                  isActive: trackIndex == controller.currentIndex,
-                  isPlaying: controller.isPlaying,
-                  onTap: () => controller.playTrack(trackIndex),
+                final track = visibleTracks[trackIndex];
+                final queueIndex = controller.queue.indexWhere(
+                  (candidate) => candidate.id == track.id,
                 );
+                return TrackRow(
+                  track: track,
+                  index: queueIndex < 0 ? trackIndex : queueIndex,
+                  isActive: queueIndex == controller.currentIndex,
+                  isPlaying: controller.isPlaying,
+                  onTap: () {
+                    if (queueIndex >= 0 &&
+                        queueIndex == controller.currentIndex) {
+                      controller.togglePlay();
+                      return;
+                    }
+                    controller
+                        .playTrack(queueIndex < 0 ? trackIndex : queueIndex);
+                  },
+                );
+              }
+              if (emptyIndex != null && itemIndex == emptyIndex) {
+                return _Notice(
+                    message: 'No songs match "$_searchQuery".', isError: false);
               }
               if (tracksGapIndex != null && itemIndex == tracksGapIndex) {
                 return const SizedBox(height: 18);
@@ -179,6 +264,8 @@ class _PlaylistHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tracks = playlist.tracks;
+    final isFirstActive = controller.currentIndex == 0;
+    final isFirstPlaying = isFirstActive && controller.isPlaying;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -194,28 +281,45 @@ class _PlaylistHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'SPOTIFY PLAYLIST',
-                  style: TextStyle(color: CrateColors.accent, fontSize: 10, letterSpacing: 1.2),
+                Text(
+                  controller.sourceName.toUpperCase(),
+                  style: const TextStyle(
+                    color: CrateColors.accent,
+                    fontSize: 10,
+                    letterSpacing: 1.2,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   playlist.title,
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 28),
+                  style: Theme.of(context)
+                      .textTheme
+                      .displaySmall
+                      ?.copyWith(fontSize: 28),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '${tracks.length} songs · ${playlist.durationLabel}',
-                  style: const TextStyle(color: CrateColors.textMuted, fontSize: 12),
+                  style: const TextStyle(
+                      color: CrateColors.textMuted, fontSize: 12),
                 ),
                 const SizedBox(height: 18),
                 Wrap(
                   spacing: 10,
                   children: [
                     FilledButton.icon(
-                      onPressed: () => controller.playTrack(0),
-                      icon: const Icon(Icons.play_arrow, size: 18),
-                      label: const Text('Play'),
+                      onPressed: () {
+                        if (isFirstActive) {
+                          controller.togglePlay();
+                          return;
+                        }
+                        controller.playTrack(0);
+                      },
+                      icon: Icon(
+                        isFirstPlaying ? Icons.pause : Icons.play_arrow,
+                        size: 18,
+                      ),
+                      label: Text(isFirstPlaying ? 'Pause' : 'Play'),
                     ),
                     OutlinedButton.icon(
                       onPressed: controller.shuffle,
@@ -250,10 +354,18 @@ class _TrackTableHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: const Row(
         children: [
-          SizedBox(width: 32, child: Text('#', style: TextStyle(color: CrateColors.textMuted, fontSize: 11))),
+          SizedBox(
+              width: 32,
+              child: Text('#',
+                  style:
+                      TextStyle(color: CrateColors.textMuted, fontSize: 11))),
           SizedBox(width: 10),
-          Expanded(child: Text('TITLE', style: TextStyle(color: CrateColors.textMuted, fontSize: 11))),
-          Text('TIME', style: TextStyle(color: CrateColors.textMuted, fontSize: 11)),
+          Expanded(
+              child: Text('TITLE',
+                  style:
+                      TextStyle(color: CrateColors.textMuted, fontSize: 11))),
+          Text('TIME',
+              style: TextStyle(color: CrateColors.textMuted, fontSize: 11)),
         ],
       ),
     );
@@ -330,13 +442,18 @@ class _Notice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isError ? CrateColors.accent.withOpacity(0.12) : CrateColors.surface,
+        color: isError
+            ? CrateColors.accent.withOpacity(0.12)
+            : CrateColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isError ? CrateColors.accent : CrateColors.divider),
+        border: Border.all(
+            color: isError ? CrateColors.accent : CrateColors.divider),
       ),
       child: Text(
         message,
-        style: TextStyle(color: isError ? CrateColors.accent : CrateColors.textMuted, fontSize: 13),
+        style: TextStyle(
+            color: isError ? CrateColors.accent : CrateColors.textMuted,
+            fontSize: 13),
       ),
     );
   }

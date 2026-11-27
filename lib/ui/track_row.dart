@@ -24,7 +24,9 @@ class TrackRow extends StatelessWidget {
     final foreground = isActive ? CrateColors.accent : CrateColors.textPrimary;
 
     return Tooltip(
-      message: 'Play ${track.title} by ${track.artist}',
+      message: isActive && isPlaying
+          ? 'Pause ${track.title}'
+          : 'Play ${track.title} by ${track.artist}',
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -49,7 +51,10 @@ class TrackRow extends StatelessWidget {
                 track.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: foreground, fontWeight: FontWeight.w600, fontSize: 14),
+                style: TextStyle(
+                    color: foreground,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14),
               ),
             ),
             if (track.explicit)
@@ -62,7 +67,10 @@ class TrackRow extends StatelessWidget {
                 ),
                 child: const Text(
                   'E',
-                  style: TextStyle(fontSize: 9, fontFamily: 'monospace', color: CrateColors.textMuted),
+                  style: TextStyle(
+                      fontSize: 9,
+                      fontFamily: 'monospace',
+                      color: CrateColors.textMuted),
                 ),
               ),
           ],
@@ -73,13 +81,26 @@ class TrackRow extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: CrateColors.textMuted, fontSize: 12),
         ),
-        trailing: Text(
-          track.durationLabel,
-          style: const TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 12,
-            color: CrateColors.textMuted,
-          ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              track.durationLabel,
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 12,
+                color: CrateColors.textMuted,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              isActive && isPlaying
+                  ? Icons.pause_circle_outline
+                  : Icons.play_circle_outline,
+              size: 16,
+              color: foreground,
+            ),
+          ],
         ),
       ),
     );

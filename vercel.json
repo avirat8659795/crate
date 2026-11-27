@@ -1,7 +1,8 @@
 {
-  "installCommand": "git clone https://github.com/flutter/flutter.git --branch 3.24.5 --depth 1 /tmp/flutter && /tmp/flutter/bin/flutter config --no-analytics && /tmp/flutter/bin/flutter pub get",
+  "installCommand": "git init /tmp/flutter && git -C /tmp/flutter remote add origin https://github.com/flutter/flutter.git && git -C /tmp/flutter fetch --depth 1 origin dec2ee5c1f98f8e84a7d5380c05eb8a3d0a81668 && git -C /tmp/flutter checkout FETCH_HEAD && /tmp/flutter/bin/flutter config --no-analytics && /tmp/flutter/bin/flutter pub get",
   "buildCommand": "/tmp/flutter/bin/flutter build web --release --csp",
   "outputDirectory": "build/web",
+  "maxDuration": 10,
   "rewrites": [
     {
       "source": "/(.*)",
@@ -14,7 +15,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com/flutter-canvaskit/; style-src 'self' 'unsafe-inline'; img-src 'self' https://picsum.photos https://*.picsum.photos data:; media-src 'self' https://www.soundhelix.com; font-src 'self' data: https://fonts.gstatic.com/s/; connect-src 'self' https://www.gstatic.com/flutter-canvaskit/ https://fonts.gstatic.com/s/ https://www.soundhelix.com https://picsum.photos https://*.picsum.photos; worker-src 'self'"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com/flutter-canvaskit/; style-src 'self' 'unsafe-inline'; img-src 'self' https://picsum.photos https://*.picsum.photos https://i.scdn.co https://*.scdn.co data:; media-src 'self' https://www.soundhelix.com; font-src 'self' data: https://fonts.gstatic.com/s/; connect-src 'self' https://www.gstatic.com/flutter-canvaskit/ https://fonts.gstatic.com/s/ https://www.soundhelix.com https://picsum.photos https://*.picsum.photos; worker-src 'self'"
         },
         {
           "key": "Permissions-Policy",

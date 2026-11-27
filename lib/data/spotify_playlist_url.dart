@@ -10,11 +10,14 @@ class SpotifyPlaylistUrl {
     }
 
     final host = uri.host.toLowerCase();
-    final segments = uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
+    final segments =
+        uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
 
     if (host == 'open.spotify.com') {
       final playlistIndex = segments.indexOf('playlist');
-      if (playlistIndex < 0 || playlistIndex > 1 || playlistIndex + 1 >= segments.length) {
+      if (playlistIndex < 0 ||
+          playlistIndex > 1 ||
+          playlistIndex + 1 >= segments.length) {
         return null;
       }
       if (playlistIndex == 1 && !_locale.hasMatch(segments.first)) {

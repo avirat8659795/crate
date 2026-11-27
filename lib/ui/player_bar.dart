@@ -21,15 +21,27 @@ class PlayerBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (controller.errorMessage != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: Text(
+                controller.errorMessage!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: CrateColors.accent, fontSize: 11),
+              ),
+            ),
           ValueListenableBuilder<double>(
             valueListenable: controller.progress,
-            builder: (context, progress, _) => _ProgressLine(progress: track == null ? 0 : progress),
+            builder: (context, progress, _) =>
+                _ProgressLine(progress: track == null ? 0 : progress),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                if (track != null) AlbumArt(url: track.artworkUrl, size: 44, radius: 10),
+                if (track != null)
+                  AlbumArt(url: track.artworkUrl, size: 44, radius: 10),
                 if (track != null) const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -50,7 +62,8 @@ class PlayerBar extends StatelessWidget {
                         track?.artist ?? 'Browse a playlist to start',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: CrateColors.textMuted, fontSize: 11),
+                        style: const TextStyle(
+                            color: CrateColors.textMuted, fontSize: 11),
                       ),
                     ],
                   ),
@@ -106,7 +119,8 @@ class _PlayerControls extends StatelessWidget {
         Container(
           width: 40,
           height: 40,
-          decoration: const BoxDecoration(color: CrateColors.accent, shape: BoxShape.circle),
+          decoration: const BoxDecoration(
+              color: CrateColors.accent, shape: BoxShape.circle),
           child: IconButton(
             onPressed: hasQueue ? controller.togglePlay : null,
             icon: Icon(

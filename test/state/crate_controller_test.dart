@@ -82,12 +82,13 @@ void main() {
     );
   });
 
-  test('browse loads a playlist and selects the first track', () async {
+  test('browse loads a playlist without auto-playing', () async {
     await controller.browse('https://open.spotify.com/playlist/abc');
 
     expect(controller.activePlaylist?.id, 'p1');
     expect(controller.queue.length, 3);
     expect(controller.currentTrack?.id, '1');
+    expect(controller.isPlaying, isFalse);
   });
 
   test('next advances and wraps around the queue', () async {
@@ -112,10 +113,10 @@ void main() {
   test('togglePlay flips the playing state', () async {
     await controller.browse('https://open.spotify.com/playlist/abc');
 
-    expect(controller.isPlaying, isTrue);
+    expect(controller.isPlaying, isFalse);
 
     controller.togglePlay();
-    expect(controller.isPlaying, isFalse);
+    expect(controller.isPlaying, isTrue);
   });
 
   test('searchTracks filters by title or artist case-insensitively', () async {
@@ -192,7 +193,8 @@ void main() {
     expect(slow.isLoading, isFalse);
   });
 
-  test('shows actionable validation errors for invalid playlist links', () async {
+  test('shows actionable validation errors for invalid playlist links',
+      () async {
     final validating = CrateController(
       metadataSource: DemoMetadataSource(),
       audioSource: _FakeAudioSource(),
@@ -202,6 +204,7 @@ void main() {
 
     await validating.browse('not-a-url');
 
-    expect(validating.errorMessage, 'Paste a valid public Spotify playlist link.');
+    expect(
+        validating.errorMessage, 'Paste a valid public Spotify playlist link.');
   });
 }

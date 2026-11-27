@@ -26,12 +26,18 @@ class HomeView extends StatelessWidget {
             children: [
               const Text(
                 'CRATE MUSIC DECK',
-                style: TextStyle(color: CrateColors.accent, fontSize: 11, letterSpacing: 1.4),
+                style: TextStyle(
+                    color: CrateColors.accent,
+                    fontSize: 11,
+                    letterSpacing: 1.4),
               ),
               const SizedBox(height: 12),
               Text(
                 'Every playlist,\nready to play and save',
-                style: Theme.of(context).textTheme.displayMedium?.copyWith(fontSize: 40),
+                style: Theme.of(context)
+                    .textTheme
+                    .displayMedium
+                    ?.copyWith(fontSize: 40),
               ),
               const SizedBox(height: 16),
               ConstrainedBox(
@@ -40,7 +46,10 @@ class HomeView extends StatelessWidget {
                   width: double.infinity,
                   child: Text(
                     'Open Browse, paste any public Spotify playlist link, inspect every track, and save a crate.',
-                    style: TextStyle(color: CrateColors.textMuted, fontSize: 15, height: 1.5),
+                    style: TextStyle(
+                        color: CrateColors.textMuted,
+                        fontSize: 15,
+                        height: 1.5),
                   ),
                 ),
               ),
@@ -66,8 +75,12 @@ class HomeView extends StatelessWidget {
                 spacing: 48,
                 runSpacing: 20,
                 children: [
-                  _Stat(value: '${controller.savedPlaylists.length}', label: 'Saved crates'),
-                  _Stat(value: '${controller.queue.length}', label: 'Loaded tracks'),
+                  _Stat(
+                      value: '${controller.savedPlaylists.length}',
+                      label: 'Saved crates'),
+                  _Stat(
+                      value: '${controller.queue.length}',
+                      label: 'Loaded tracks'),
                   _Stat(
                     value: '${controller.activePlaylist?.tracks.length ?? 0}',
                     label: 'In current crate',
@@ -101,7 +114,8 @@ class _Stat extends StatelessWidget {
               ),
         ),
         const SizedBox(height: 4),
-        Text(label, style: const TextStyle(color: CrateColors.textMuted, fontSize: 12)),
+        Text(label,
+            style: const TextStyle(color: CrateColors.textMuted, fontSize: 12)),
       ],
     );
   }

@@ -53,6 +53,18 @@ class _FakeAudioSource implements AudioSource {
   }
 }
 
+class _ThrowingAudioSource implements AudioSource {
+  static const message = 'Playable audio is not configured for this track.';
+
+  @override
+  String get name => 'Unavailable Audio';
+
+  @override
+  Future<TrackAudio> resolve(Track track) async {
+    throw const SourceException(message);
+  }
+}
+
 class _FakeMatcher implements TrackMatcher {
   @override
   MatchResult? bestMatch(Track target, List<Track> candidates) => null;
@@ -132,19 +144,21 @@ void main() {
     controller.dispose();
   });
 
-  Future<void> loadPlaylist() async {
+  Future<void> startPlayback() async {
     await controller.browse('https://open.spotify.com/playlist/abc');
+    await _flush();
+    controller.playTrack(0);
     await _flush();
   }
 
-  test('loads and plays the current track when a playlist is opened', () async {
-    await loadPlaylist();
+  test('plays the first track only after playback is requested', () async {
+    await startPlayback();
 
     expect(player.played, ['https://example.com/1.mp3']);
   });
 
   test('retries loading from source after a playback error', () async {
-    await loadPlaylist();
+    await startPlayback();
     expect(player.played, hasLength(1));
 
     final stopsBeforeError = player.stops;
@@ -161,7 +175,7 @@ void main() {
   });
 
   test('advances to the next track on completion', () async {
-    await loadPlaylist();
+    await startPlayback();
 
     player.emitComplete();
     await _flush();
@@ -172,7 +186,7 @@ void main() {
   });
 
   test('pauses and resumes without reloading the same track', () async {
-    await loadPlaylist();
+    await startPlayback();
 
     controller.togglePlay();
     await _flush();
@@ -185,7 +199,7 @@ void main() {
   });
 
   test('publishes real playback progress into the controller', () async {
-    await loadPlaylist();
+    await startPlayback();
 
     player.emitDuration(const Duration(seconds: 100));
     player.emitPosition(const Duration(seconds: 25));
@@ -194,11 +208,15 @@ void main() {
     expect(controller.progress.value, closeTo(0.25, 0.01));
   });
 
-  test('does not start playback if paused while the source is loading', () async {
+  test('does not start playback if paused while the source is loading',
+      () async {
     final gate = Completer<void>();
     (controller.audioSource as _FakeAudioSource).gate = gate;
 
-    final browseFuture = controller.browse('https://open.spotify.com/playlist/abc');
+    final browseFuture =
+        controller.browse('https://open.spotify.com/playlist/abc');
+    await _flush();
+    controller.playTrack(0);
     await _flush();
     controller.togglePlay();
     gate.complete();
@@ -217,7 +235,8 @@ void main() {
     final gate = Completer<void>();
     (controller.audioSource as _FakeAudioSource).gate = gate;
 
-    final browseFuture = controller.browse('https://open.spotify.com/playlist/abc');
+    final browseFuture =
+        controller.browse('https://open.spotify.com/playlist/abc');
     await _flush();
     controller.playTrack(1);
     gate.complete();
@@ -230,10 +249,31 @@ void main() {
   test('rejects unsupported audio URL schemes', () async {
     (controller.audioSource as _FakeAudioSource).scheme = 'file';
 
-    await loadPlaylist();
+    await startPlayback();
 
     expect(player.played, isEmpty);
     expect(controller.errorMessage, 'Unable to play this track.');
+  });
+
+  test('surfaces audio source errors without rewriting them', () async {
+    final localController = CrateController(
+      metadataSource: _FakeMetadataSource(),
+      audioSource: _ThrowingAudioSource(),
+      matcher: _FakeMatcher(),
+    );
+    final localPlayer = _FakePlayer();
+    final localService = PlaybackService(localController, player: localPlayer);
+
+    await localController.browse('https://open.spotify.com/playlist/abc');
+    await _flush();
+    localController.playTrack(0);
+    await _flush();
+
+    expect(localPlayer.played, isEmpty);
+    expect(localController.errorMessage, _ThrowingAudioSource.message);
+
+    await localService.dispose();
+    localController.dispose();
   });
 
   test('does not dispose an injected player', () async {
@@ -252,7 +292,7 @@ void main() {
   });
 
   test('ignores completion events while paused', () async {
-    await loadPlaylist();
+    await startPlayback();
     controller.togglePlay();
     await _flush();
 
@@ -264,7 +304,7 @@ void main() {
   });
 
   test('ignores completion events after dispose', () async {
-    await loadPlaylist();
+    await startPlayback();
     await service.dispose();
 
     player.emitComplete();
